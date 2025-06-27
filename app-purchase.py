@@ -10,9 +10,9 @@ from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
 
 # 内部企业微信账号 [购买业务] 自建应用
 
-TOKEN: str = os.getenv("WECHAT_TOKEN", "123456")
-EncodingAESKey: str = os.getenv("WECHAT_ENCODING_AES_KEY", "")
-CorpId: str = os.getenv("WECHAT_CORP_ID", "")
+TOKEN: str = os.getenv("WECHAT_TOKEN", "7YYERZz3LzY3NHK38LKdsL")
+EncodingAESKey: str = os.getenv("WECHAT_ENCODING_AES_KEY", "c2g1FIaV1OjstKtQstAbHjal3e2hsa89BJsKSKOLGIL")
+CorpId: str = os.getenv("WECHAT_CORP_ID", "1000054")
 
 app: Flask = Flask(__name__)
 
