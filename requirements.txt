@@ -1,0 +1,4 @@
+flask
+wechatpy
+gunicorn
+cryptography
