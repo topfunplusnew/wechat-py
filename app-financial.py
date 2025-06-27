@@ -24,7 +24,7 @@ def index() -> str:
     return render_template("index.html", host=host)
 
 
-@app.route("/wechat", methods=["GET", "POST"])
+@app.route("/financial/wechat", methods=["GET", "POST"])
 def wechat() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
