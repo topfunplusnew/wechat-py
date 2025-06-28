@@ -10,7 +10,7 @@ from wechatpy.exceptions import InvalidSignatureException
 from wechatpy.work.exceptions import InvalidCorpIdException
 from wechatpy.work import parse_message, create_reply
 from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
-
+from utils.api import _send_msg
 # 加载 .env 文件
 load_dotenv()
 
@@ -57,6 +57,8 @@ def wechat() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
+                # 主动给用户发送消息
+                _send_msg(user_id,agentid=agent_id,content="你好你好")
                 reply: str = create_reply(f"你发送的消息是: {user_message}", msg).render()
 
             elif msg.type == "image":
