@@ -3,15 +3,15 @@
 import os
 from typing import Union
 from dotenv import load_dotenv
-from utils.enums import BusinessType
 from flask import Flask, request, abort, render_template, Response
 from wechatpy.work.crypto import WeChatCrypto
 from wechatpy.exceptions import InvalidSignatureException
 from wechatpy.work.exceptions import InvalidCorpIdException
 from wechatpy.work import parse_message, create_reply
 from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
-from utils.api import _send_msg
 import asyncio
+import utils.res as result
+from utils.make import connect_make
 # 加载 .env 文件
 load_dotenv()
 
@@ -38,16 +38,19 @@ async def wechat() -> Union[str, Response]:
     if request.method == "GET":
         echo_str: str = request.args.get("echostr", "")
         try:
-            echo_str = crypto.check_signature(signature, timestamp, nonce, echo_str)
+            echo_str = crypto.check_signature(
+                signature, timestamp, nonce, echo_str)
         except InvalidSignatureException:
             abort(403)
         return echo_str
     else:
         try:
-            decrypted_msg: str = crypto.decrypt_message(request.data, signature, timestamp, nonce)
+            decrypted_msg: str = crypto.decrypt_message(
+                request.data, signature, timestamp, nonce)
         except (InvalidSignatureException, InvalidCorpIdException):
             abort(403)
-        msg: Union[TextMessage, ImageMessage, VoiceMessage | None] = parse_message(decrypted_msg)
+        msg: Union[TextMessage, ImageMessage, VoiceMessage |
+                   None] = parse_message(decrypted_msg)
 
         if msg is not None:
             # 获取用户发送的信息
@@ -58,10 +61,11 @@ async def wechat() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
-                # 主动给用户发送消息 这个地方应该是提供一个http链接 当webhook受到消息时，调用这个链接
-                # asyncio.ensure_future(_send_msg(user_id,agentid=agent_id,content="你好你好",type=BusinessType.PRODUCTION))
-                reply: str = create_reply(f"你发送的消息是: {user_message}, 工作流正在工作中，请您耐心等待。", msg).render()
-
+                reply: str = create_reply(
+                    f"你发送的消息是: {user_message}, 工作流正在工作中，请您耐心等待。", msg).render()
+                # 这里可以调用工作流处理函数
+                asyncio.ensure_future(connect_make(data=result.success_response(
+                    user_message), user_id=user_id, agent_id=agent_id))
             elif msg.type == "image":
                 # 获取图片消息
                 media_id: str = msg.media_id
@@ -82,36 +86,13 @@ async def wechat() -> Union[str, Response]:
 
             else:
                 print(f"用户 {user_id} 发送了 {msg.type} 类型的消息")
-                reply = create_reply("Can not handle this for now", msg).render()
+                reply = create_reply(
+                    "Can not handle this for now", msg).render()
 
             res: str = crypto.encrypt_message(reply, nonce, timestamp)
             return res
 
         return "success"
-
-# TODO 接收来自make的请求，向用户发送消息
-"""
-{
-    "data": {
-        "content": "你好你好"
-    },
-    "user_id": "USERID",
-    "agent_id": 1000002
-}
-"""
-@app.route("/back/accept", methods=["POST"])
-def back_accept():
-    if not request.is_json:
-        return {"error": "Invalid content type, must be application/json"}, 400
-    content = request.get_json()
-    data = content.get("data")
-    user_id = content.get("user_id")
-    agent_id = content.get("agent_id")
-    # 向用户发送消息
-    asyncio.ensure_future(_send_msg(user_id,agentid=agent_id,content="你好你好",type=BusinessType.PRODUCTION))
-    # 这里可以根据需要处理 code, message, data
-    return {"status": "success", "received": {"code": 200, "message": "响应成功", "data": data}}, 200
-
 
 if __name__ == "__main__":
     app.run("127.0.0.1", 11500, debug=True)

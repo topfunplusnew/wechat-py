@@ -2,19 +2,21 @@ import requests
 import logging
 import os
 from datetime import datetime
+from utils.enums import BusinessType
 import res as result
-import asyncio
-
+from utils.api import _send_msg
 # 日志配置
+
+
 def setup_logging():
     """配置日志记录"""
     logs_dir = os.path.join(os.path.dirname(__file__), '..', 'logs')
     if not os.path.exists(logs_dir):
         os.makedirs(logs_dir)
-    
+
     log_filename = f"make_{datetime.now().strftime('%Y%m%d')}.log"
     log_filepath = os.path.join(logs_dir, log_filename)
-    
+
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -24,6 +26,7 @@ def setup_logging():
         ]
     )
 
+
 setup_logging()
 logger = logging.getLogger(__name__)
 
@@ -32,17 +35,7 @@ DEFAULT_WEBHOOK_URL = "https://hook.us2.make.com/fm6eh0s19zqr9144d61g78ftfmt3gxm
 DEFAULT_MESSAGE = "您好，这是示例数据，来自于服务器"
 
 
-async def connect_make(data=None, webhook_url=None):
-    """
-    向 Make.com webhook 发送 POST 请求
-
-    Args:
-        data (dict): 要发送的数据，默认为示例数据
-        webhook_url (str): webhook 地址，默认使用预设地址
-
-    Returns:
-        dict: 包含响应状态和数据的字典
-    """
+async def connect_make(data=None, webhook_url=None, user_id=None, agent_id=None):
     # 使用默认 webhook URL 如果没有提供
     if webhook_url is None:
         webhook_url = DEFAULT_WEBHOOK_URL
@@ -74,10 +67,11 @@ async def connect_make(data=None, webhook_url=None):
         )
         # 检查响应状态
         response.raise_for_status()
-        
+
         logger.info(f"请求成功，状态码: {response.status_code}")
         logger.debug(f"响应内容: {response.text}")
-        
+        await _send_msg(user_id, agentid=agent_id, content=response.text,
+                        type=BusinessType.PRODUCTION)
         return {
             "success": True,
             "status_code": response.status_code,
@@ -88,7 +82,7 @@ async def connect_make(data=None, webhook_url=None):
         logger.error(f"请求失败: {str(e)}")
         if hasattr(e, 'response') and e.response is not None:
             logger.error(f"错误状态码: {e.response.status_code}")
-        
+
         return {
             "success": False,
             "error": str(e),
