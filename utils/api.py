@@ -169,6 +169,10 @@ async def _send_msg(username,agentid,content,type:BusinessType) -> Optional[Dict
         corpsecret = os.getenv("FINANCIAL_SECRECT", "")
     try:
         response = _get_access_token(corpid=corpid, corpsecret=corpsecret)
+        print(f"获取access_token: {response}")
+        if not response or 'access_token' not in response:
+            print("获取access_token失败")
+            return None
         token = response.get('access_token')
         json_data = {
             "touser" : username,
@@ -187,6 +191,7 @@ async def _send_msg(username,agentid,content,type:BusinessType) -> Optional[Dict
         response = client.post('https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token='+token, json_data=json_data)
         code = response.status_code
         if code == 200:
+            print(f"消息发送成功: {response.json()}")
             return response.json()
     except RequestException as e:
         print(f"请求失败: {e}")
