@@ -2,3 +2,4 @@ flask
 wechatpy
 gunicorn
 cryptography
+dotenv

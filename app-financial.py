@@ -14,7 +14,7 @@ from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
 # 加载 .env 文件
 load_dotenv()
 
-TOKEN: str = os.getenv("WECHAT_FINANCIAL_TOKEN", "123456")
+TOKEN: str = os.getenv("WECHAT_FINANCIAL_TOKEN", "")
 EncodingAESKey: str = os.getenv("WECHAT_FINANCIAL_ENCODING_AES_KEY", "")
 CorpId: str = os.getenv("WECHAT_FINANCIAL_CORP_ID", "")
 
