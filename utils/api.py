@@ -3,7 +3,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from typing import Optional, Dict, Any, Union
 from dotenv import load_dotenv
-from enums import BusinessType
+from utils.enums import BusinessType
 import os
 
 load_dotenv() 
