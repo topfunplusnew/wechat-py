@@ -3,6 +3,8 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from typing import Optional, Dict, Any, Union
 from dotenv import load_dotenv
+from enums import BusinessType
+import os
 
 load_dotenv() 
 class RequestClient:
@@ -154,9 +156,19 @@ def _get_contact_access_token(corpid,corpsecret)->str:
         print(f"请求失败: {e}")
 
 # 发送消息给某个用户
-async def _send_msg(username,agentid,content):
+async def _send_msg(username,agentid,content,type):
+    corpid = os.getenv("WECHAT_PURCHASE_CORP_ID", "")
+    corpsecret = None
+    if BusinessType.PURCHASING.value == type:
+        corpsecret = os.getenv("PURCHASE_SECRECT", "")
+    if BusinessType.SALES.value == type:
+        corpsecret = os.getenv("SALE_SECRECT", "")
+    if BusinessType.PRODUCTION.value == type:
+        corpsecret = os.getenv("PRODUCE_SECRECT", "")
+    if BusinessType.FINANCE.value == type:
+        corpsecret = os.getenv("FINANCIAL_SECRECT", "")
     try:
-        response = _get_access_token()
+        response = _get_access_token(corpid=corpid, corpsecret=corpsecret)
         token = response.get('access_token')
         json_data = {
             "touser" : username,

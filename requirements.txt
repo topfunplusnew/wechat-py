@@ -3,3 +3,4 @@ wechatpy
 gunicorn
 cryptography
 dotenv
+flask['async']
