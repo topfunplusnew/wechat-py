@@ -43,3 +43,6 @@ docker run -p 8000:11500 wechat-enterprise purchase
 ```
 
 启动后，可通过 `http://localhost:8000` 访问应用服务。
+
+自建注意：
+在配置好Token AesKey等之后，还需要配置一个可信IP，否则无法调用企业微信的API，会报错

@@ -58,9 +58,9 @@ async def wechat() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
-                # 主动给用户发送消息
-                asyncio.ensure_future(_send_msg(user_id,agentid=agent_id,content="你好你好",type=BusinessType.PRODUCTION))
-                reply: str = create_reply(f"你发送的消息是: {user_message}", msg).render()
+                # 主动给用户发送消息 这个地方应该是提供一个http链接 当webhook受到消息时，调用这个链接
+                # asyncio.ensure_future(_send_msg(user_id,agentid=agent_id,content="你好你好",type=BusinessType.PRODUCTION))
+                reply: str = create_reply(f"你发送的消息是: {user_message}, 工作流正在工作中，请您耐心等待。", msg).render()
 
             elif msg.type == "image":
                 # 获取图片消息
@@ -88,6 +88,29 @@ async def wechat() -> Union[str, Response]:
             return res
 
         return "success"
+
+# TODO 接收来自make的请求，向用户发送消息
+"""
+{
+    "data": {
+        "content": "你好你好"
+    },
+    "user_id": "USERID",
+    "agent_id": 1000002
+}
+"""
+@app.route("/back/accept", methods=["POST"])
+def back_accept():
+    if not request.is_json:
+        return {"error": "Invalid content type, must be application/json"}, 400
+    content = request.get_json()
+    data = content.get("data")
+    user_id = content.get("user_id")
+    agent_id = content.get("agent_id")
+    # 向用户发送消息
+    asyncio.ensure_future(_send_msg(user_id,agentid=agent_id,content="你好你好",type=BusinessType.PRODUCTION))
+    # 这里可以根据需要处理 code, message, data
+    return {"status": "success", "received": {"code": 200, "message": "响应成功", "data": data}}, 200
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ import logging
 import os
 from datetime import datetime
 import res as result
+import asyncio
 
 # 日志配置
 def setup_logging():
@@ -31,7 +32,7 @@ DEFAULT_WEBHOOK_URL = "https://hook.us2.make.com/fm6eh0s19zqr9144d61g78ftfmt3gxm
 DEFAULT_MESSAGE = "您好，这是示例数据，来自于服务器"
 
 
-def connect_make(data=None, webhook_url=None):
+async def connect_make(data=None, webhook_url=None):
     """
     向 Make.com webhook 发送 POST 请求
 
@@ -95,4 +96,4 @@ def connect_make(data=None, webhook_url=None):
         }
 
 
-print(connect_make())
+# asyncio.ensure_future(connect_make())
