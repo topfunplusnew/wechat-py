@@ -3,7 +3,7 @@
 import os
 from typing import Union
 from dotenv import load_dotenv
-
+from utils.enums import BusinessType
 from flask import Flask, request, abort, render_template, Response
 from wechatpy.work.crypto import WeChatCrypto
 from wechatpy.exceptions import InvalidSignatureException
@@ -59,7 +59,7 @@ async def wechat() -> Union[str, Response]:
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
                 # 主动给用户发送消息
-                asyncio.ensure_future(_send_msg(user_id,agentid=agent_id,content="你好你好"))
+                asyncio.ensure_future(_send_msg(user_id,agentid=agent_id,content="你好你好",type=BusinessType.PRODUCTION))
                 reply: str = create_reply(f"你发送的消息是: {user_message}", msg).render()
 
             elif msg.type == "image":

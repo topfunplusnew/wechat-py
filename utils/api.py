@@ -156,16 +156,16 @@ def _get_contact_access_token(corpid,corpsecret)->str:
         print(f"请求失败: {e}")
 
 # 发送消息给某个用户
-async def _send_msg(username,agentid,content,type):
+async def _send_msg(username,agentid,content,type:BusinessType) -> Optional[Dict[str, Any]]:
     corpid = os.getenv("WECHAT_PURCHASE_CORP_ID", "")
     corpsecret = None
-    if BusinessType.PURCHASING.value == type:
+    if BusinessType.PURCHASING == type:
         corpsecret = os.getenv("PURCHASE_SECRECT", "")
-    if BusinessType.SALES.value == type:
+    if BusinessType.SALES == type:
         corpsecret = os.getenv("SALE_SECRECT", "")
-    if BusinessType.PRODUCTION.value == type:
+    if BusinessType.PRODUCTION == type:
         corpsecret = os.getenv("PRODUCE_SECRECT", "")
-    if BusinessType.FINANCE.value == type:
+    if BusinessType.FINANCE == type:
         corpsecret = os.getenv("FINANCIAL_SECRECT", "")
     try:
         response = _get_access_token(corpid=corpid, corpsecret=corpsecret)
