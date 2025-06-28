@@ -1,0 +1,31 @@
+# 1. 选择一个基础镜像
+# 推荐使用 Python 官方的 slim 版本，它包含了 Python 运行时但没有不必要的系统工具，体积较小。
+FROM python:3.9-slim-buster
+
+# 2. 设置工作目录
+# 这是容器内部的文件系统路径，后续的 COPY 和 RUN 命令都会基于此目录。
+WORKDIR /app
+
+# 3. 拷贝并安装依赖
+# 首先拷贝 requirements.txt，并安装所有依赖。
+# 这样做的好处是，如果只有代码变动而依赖不变，Docker 可以使用缓存，加快构建速度。
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 4. 拷贝所有应用代码和共享模块
+# 将当前目录下的所有文件（包括四个 Python 应用文件、utils、wechatpy 目录等）拷贝到容器的 /app 目录。
+# 注意：确保 .dockerignore 文件中排除了不必要的文件（如 .venv, logs, .git 等）。
+COPY . .
+
+# 5. 赋予启动脚本执行权限
+# 确保 start.sh 脚本是可执行的。
+RUN chmod +x start.sh
+
+# 6. 定义容器启动时的默认命令
+# ENTRYPOINT 用于定义容器主进程，CMD 作为 ENTRYPOINT 的默认参数。
+# 这里我们设置 ENTRYPOINT 为 start.sh，这样在 docker run 命令中追加的参数会直接传递给 start.sh 脚本。
+ENTRYPOINT ["./start.sh"]
+
+# 可选：如果你的任何应用是 Web 服务并监听特定端口，请在这里暴露它们。
+# 例如，如果某个应用运行在 8000 端口：
+# EXPOSE 8000

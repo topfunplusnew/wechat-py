@@ -2,6 +2,7 @@
 
 import os
 from typing import Union
+from dotenv import load_dotenv
 
 from flask import Flask, request, abort, render_template, Response
 from wechatpy.work.crypto import WeChatCrypto
@@ -10,10 +11,12 @@ from wechatpy.work.exceptions import InvalidCorpIdException
 from wechatpy.work import parse_message, create_reply
 from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
 
+# 加载 .env 文件
+load_dotenv()
 
-TOKEN: str = os.getenv("WECHAT_TOKEN", "123456")
-EncodingAESKey: str = os.getenv("WECHAT_ENCODING_AES_KEY", "")
-CorpId: str = os.getenv("WECHAT_CORP_ID", "")
+TOKEN: str = os.getenv("WECHAT_FINANCIAL_TOKEN", "123456")
+EncodingAESKey: str = os.getenv("WECHAT_FINANCIAL_ENCODING_AES_KEY", "")
+CorpId: str = os.getenv("WECHAT_FINANCIAL_CORP_ID", "")
 
 app: Flask = Flask(__name__)
 
@@ -34,16 +37,19 @@ def wechat() -> Union[str, Response]:
     if request.method == "GET":
         echo_str: str = request.args.get("echostr", "")
         try:
-            echo_str = crypto.check_signature(signature, timestamp, nonce, echo_str)
+            echo_str = crypto.check_signature(
+                signature, timestamp, nonce, echo_str)
         except InvalidSignatureException:
             abort(403)
         return echo_str
     else:
         try:
-            decrypted_msg: str = crypto.decrypt_message(request.data, signature, timestamp, nonce)
+            decrypted_msg: str = crypto.decrypt_message(
+                request.data, signature, timestamp, nonce)
         except (InvalidSignatureException, InvalidCorpIdException):
             abort(403)
-        msg: Union[TextMessage, ImageMessage, VoiceMessage | None] = parse_message(decrypted_msg)
+        msg: Union[TextMessage, ImageMessage, VoiceMessage |
+                   None] = parse_message(decrypted_msg)
 
         if msg is not None:
             # 获取用户发送的信息
@@ -54,7 +60,8 @@ def wechat() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
-                reply: str = create_reply(f"你发送的消息是: {user_message}", msg).render()
+                reply: str = create_reply(
+                    f"你发送的消息是: {user_message}", msg).render()
 
             elif msg.type == "image":
                 # 获取图片消息
@@ -76,7 +83,8 @@ def wechat() -> Union[str, Response]:
 
             else:
                 print(f"用户 {user_id} 发送了 {msg.type} 类型的消息")
-                reply = create_reply("Can not handle this for now", msg).render()
+                reply = create_reply(
+                    "Can not handle this for now", msg).render()
 
             res: str = crypto.encrypt_message(reply, nonce, timestamp)
             return res
@@ -85,4 +93,4 @@ def wechat() -> Union[str, Response]:
 
 
 if __name__ == "__main__":
-    app.run("127.0.0.1", 5001, debug=True)
+    app.run("127.0.0.1", 11500, debug=True)

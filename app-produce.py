@@ -2,6 +2,7 @@
 
 import os
 from typing import Union
+from dotenv import load_dotenv
 
 from flask import Flask, request, abort, render_template, Response
 from wechatpy.work.crypto import WeChatCrypto
@@ -10,10 +11,12 @@ from wechatpy.work.exceptions import InvalidCorpIdException
 from wechatpy.work import parse_message, create_reply
 from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
 
+# 加载 .env 文件
+load_dotenv()
 
-TOKEN: str = os.getenv("WECHAT_TOKEN", "123456")
-EncodingAESKey: str = os.getenv("WECHAT_ENCODING_AES_KEY", "")
-CorpId: str = os.getenv("WECHAT_CORP_ID", "")
+TOKEN: str = os.getenv("WECHAT_PRODUCE_TOKEN", "123456")
+EncodingAESKey: str = os.getenv("WECHAT_PRODUCE_ENCODING_AES_KEY", "")
+CorpId: str = os.getenv("WECHAT_PRODUCE_CORP_ID", "")
 
 app: Flask = Flask(__name__)
 
@@ -85,4 +88,4 @@ def wechat() -> Union[str, Response]:
 
 
 if __name__ == "__main__":
-    app.run("127.0.0.1", 5001, debug=True)
+    app.run("127.0.0.1", 11500, debug=True)
