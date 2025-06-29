@@ -18,10 +18,6 @@ import logging
 # 加载 .env 文件
 load_dotenv()
 
-TOKEN: str = os.getenv("WECHAT_PRODUCE_TOKEN", "")
-EncodingAESKey: str = os.getenv("WECHAT_PRODUCE_ENCODING_AES_KEY", "")
-CorpId: str = os.getenv("WECHAT_PRODUCE_CORP_ID", "")
-
 app: Flask = Flask(__name__)
 logger = logging.getLogger(__name__)
 
@@ -36,6 +32,9 @@ async def wechat_produce() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
+    TOKEN: str = os.getenv("WECHAT_PRODUCE_TOKEN", "")
+    EncodingAESKey: str = os.getenv("WECHAT_PRODUCE_ENCODING_AES_KEY", "")
+    CorpId: str = os.getenv("WECHAT_PRODUCE_CORP_ID", "")
 
     crypto: WeChatCrypto = WeChatCrypto(TOKEN, EncodingAESKey, CorpId)
     if request.method == "GET":
@@ -104,6 +103,9 @@ async def wechat_financial() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
+    TOKEN: str = os.getenv("WECHAT_FINANCIAL_TOKEN", "")
+    EncodingAESKey: str = os.getenv("WECHAT_FINANCIAL_ENCODING_AES_KEY", "")
+    CorpId: str = os.getenv("WECHAT_FINANCIAL_CORP_ID", "")
 
     crypto: WeChatCrypto = WeChatCrypto(TOKEN, EncodingAESKey, CorpId)
     if request.method == "GET":
@@ -173,7 +175,10 @@ async def wechat_purchase() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
-
+    TOKEN: str = os.getenv("WECHAT_PURCHASE_TOKEN", "")
+    EncodingAESKey: str = os.getenv("WECHAT_PURCHASE_ENCODING_AES_KEY", "")
+    CorpId: str = os.getenv("WECHAT_PURCHASE_CORP_ID", "")
+    
     crypto: WeChatCrypto = WeChatCrypto(TOKEN, EncodingAESKey, CorpId)
     if request.method == "GET":
         echo_str: str = request.args.get("echostr", "")
@@ -243,6 +248,9 @@ async def wechat_sale() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
+    TOKEN: str = os.getenv("WECHAT_SALE_TOKEN", "")
+    EncodingAESKey: str = os.getenv("WECHAT_SALE_ENCODING_AES_KEY", "")
+    CorpId: str = os.getenv("WECHAT_SALE_CORP_ID", "")
 
     crypto: WeChatCrypto = WeChatCrypto(TOKEN, EncodingAESKey, CorpId)
     if request.method == "GET":
