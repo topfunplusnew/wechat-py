@@ -64,7 +64,7 @@ def index() -> str:
 
 
 @app.route("/purchase/wechat", methods=["GET", "POST"])
-def wechat() -> Union[str, Response]:
+async def wechat() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
