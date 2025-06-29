@@ -209,9 +209,9 @@ async def wechat_purchase() -> Union[str, Response]:
                 reply: str = create_reply(
                     f"您发送的消息是: {user_message}, 采购工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
-                asyncio.ensure_future(connect_make(data=result.success_response(
+                connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.PURCHASING.value ,
-                    user_id=user_id, agent_id=agent_id, type=BusinessType.PURCHASING))
+                    user_id=user_id, agent_id=agent_id, type=BusinessType.PURCHASING)
 
             elif msg.type == "image":
                 # 获取图片消息
