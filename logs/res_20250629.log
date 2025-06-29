@@ -4,3 +4,14 @@
 2025-06-29 15:17:08,305 - werkzeug - INFO -  * Restarting with stat
 2025-06-29 15:17:08,645 - werkzeug - WARNING -  * Debugger is active!
 2025-06-29 15:17:08,647 - werkzeug - INFO -  * Debugger PIN: 354-614-778
+2025-06-29 16:20:07,070 - utils.res - INFO - 构建成功响应: 测试消息
+2025-06-29 16:20:07,071 - utils.make - INFO - 使用自定义 webhook URL: https://httpbin.org/post
+2025-06-29 16:20:07,071 - utils.make - INFO - 使用自定义数据发送请求
+2025-06-29 16:20:07,071 - utils.make - INFO - 准备向 Make.com 发送 POST 请求到: https://httpbin.org/post
+2025-06-29 16:20:08,195 - utils.make - INFO - 请求成功，状态码: 200
+2025-06-29 16:20:08,196 - utils.make - ERROR - 异步执行失败: cannot schedule new futures after shutdown
+2025-06-29 16:21:07,031 - utils.res - INFO - 构建成功响应: 测试消息
+2025-06-29 16:21:07,032 - utils.make - INFO - 使用自定义 webhook URL: https://httpbin.org/post
+2025-06-29 16:21:07,033 - utils.make - INFO - 使用自定义数据发送请求
+2025-06-29 16:21:07,035 - utils.make - INFO - 准备向 Make.com 发送 POST 请求到: https://httpbin.org/post
+2025-06-29 16:21:08,565 - utils.make - INFO - 请求成功，状态码: 200

@@ -15,11 +15,27 @@ import asyncio
 import utils.res as result
 from utils.make import connect_make
 import logging
+import threading
 # 加载 .env 文件
 load_dotenv()
 
 app: Flask = Flask(__name__)
 logger = logging.getLogger(__name__)
+
+def run_async_task(coro):
+    """在新线程中运行异步任务"""
+    def run_in_thread():
+        try:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            loop.run_until_complete(coro)
+            loop.close()
+        except Exception as e:
+            logger.error(f"异步任务执行失败: {str(e)}")
+    
+    thread = threading.Thread(target=run_in_thread, daemon=True)
+    thread.start()
+    return thread
 
 @app.route("/")
 def index() -> str:
@@ -28,7 +44,7 @@ def index() -> str:
 
 # 生产部门应用
 @app.route("/produce/wechat", methods=["GET", "POST"])
-async def wechat_produce() -> Union[str, Response]:
+def wechat_produce() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
@@ -66,7 +82,7 @@ async def wechat_produce() -> Union[str, Response]:
                 reply: str = create_reply(
                     f"你发送的消息是: {user_message}, 生产业务工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
-                asyncio.ensure_future(connect_make(data=result.success_response(
+                run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.PRODUCTION.value ,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.PRODUCTION))
             elif msg.type == "image":
@@ -99,7 +115,7 @@ async def wechat_produce() -> Union[str, Response]:
     
 # 财务部门应用
 @app.route("/financial/wechat", methods=["GET", "POST"])
-async def wechat_financial() -> Union[str, Response]:
+def wechat_financial() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
@@ -137,7 +153,7 @@ async def wechat_financial() -> Union[str, Response]:
                 reply: str = create_reply(
                     f"您发送的消息是: {user_message}, 财务业务工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
-                asyncio.ensure_future(connect_make(data=result.success_response(
+                run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.FINANCE.value ,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.FINANCE))
 
@@ -171,7 +187,7 @@ async def wechat_financial() -> Union[str, Response]:
 
 # 采购部门应用
 @app.route("/purchase/wechat", methods=["GET", "POST"])
-async def wechat_purchase() -> Union[str, Response]:
+def wechat_purchase() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
@@ -209,7 +225,7 @@ async def wechat_purchase() -> Union[str, Response]:
                 reply: str = create_reply(
                     f"您发送的消息是: {user_message}, 采购工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
-                asyncio.create_task(connect_make(data=result.success_response(
+                run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.PURCHASING.value ,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.PURCHASING))
 
@@ -244,7 +260,7 @@ async def wechat_purchase() -> Union[str, Response]:
 
 # 销售部门应用
 @app.route("/sale/wechat", methods=["GET", "POST"])
-async def wechat_sale() -> Union[str, Response]:
+def wechat_sale() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
@@ -282,7 +298,7 @@ async def wechat_sale() -> Union[str, Response]:
                 reply: str = create_reply(
                     f"您发送的消息是: {user_message}, 销售业务工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
-                asyncio.ensure_future(connect_make(data=result.success_response(
+                run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.SALES.value ,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.SALES))
 
