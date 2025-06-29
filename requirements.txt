@@ -1,6 +1,5 @@
-flask
-wechatpy
-gunicorn
+Flask
+WeChatPy
+Gunicorn
 cryptography
-dotenv
-flask['async']
+python-dotenv
