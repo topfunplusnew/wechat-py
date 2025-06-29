@@ -66,7 +66,8 @@ async def wechat() -> Union[str, Response]:
                     f"你发送的消息是: {user_message}, 工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
                 asyncio.ensure_future(connect_make(data=result.success_response(
-                    user_message), webhook_url=WebhookAddress.PRODUCTION ,user_id=user_id, agent_id=agent_id, type=BusinessType.PRODUCTION))
+                    user_message), webhook_url=WebhookAddress.PRODUCTION.value ,
+                    user_id=user_id, agent_id=agent_id, type=BusinessType.PRODUCTION))
             elif msg.type == "image":
                 # 获取图片消息
                 media_id: str = msg.media_id
