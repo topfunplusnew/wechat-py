@@ -3,7 +3,7 @@ import logging
 import os
 from datetime import datetime
 from utils.enums import BusinessType
-import res as result
+import utils.res as result
 from utils.api import _send_msg
 # 日志配置
 
