@@ -4,6 +4,7 @@ import os
 from typing import Union
 from dotenv import load_dotenv
 from flask import Flask, request, abort, render_template, Response
+from utils.enums import BusinessType
 from wechatpy.work.crypto import WeChatCrypto
 from wechatpy.exceptions import InvalidSignatureException
 from wechatpy.work.exceptions import InvalidCorpIdException
@@ -65,7 +66,7 @@ async def wechat() -> Union[str, Response]:
                     f"你发送的消息是: {user_message}, 工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
                 asyncio.ensure_future(connect_make(data=result.success_response(
-                    user_message), user_id=user_id, agent_id=agent_id))
+                    user_message), user_id=user_id, agent_id=agent_id, type=BusinessType.PRODUCTION))
             elif msg.type == "image":
                 # 获取图片消息
                 media_id: str = msg.media_id
