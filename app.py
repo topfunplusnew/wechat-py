@@ -32,7 +32,7 @@ def index() -> str:
 
 # 生产部门应用
 @app.route("/produce/wechat", methods=["GET", "POST"])
-async def wechat() -> Union[str, Response]:
+async def wechat_produce() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
@@ -100,7 +100,7 @@ async def wechat() -> Union[str, Response]:
     
 # 财务部门应用
 @app.route("/financial/wechat", methods=["GET", "POST"])
-async def wechat() -> Union[str, Response]:
+async def wechat_financial() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
@@ -169,7 +169,7 @@ async def wechat() -> Union[str, Response]:
 
 # 采购部门应用
 @app.route("/purchase/wechat", methods=["GET", "POST"])
-async def wechat() -> Union[str, Response]:
+async def wechat_purchase() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
@@ -239,7 +239,7 @@ async def wechat() -> Union[str, Response]:
 
 # 销售部门应用
 @app.route("/sale/wechat", methods=["GET", "POST"])
-async def wechat() -> Union[str, Response]:
+async def wechat_sale() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
