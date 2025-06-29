@@ -4,12 +4,13 @@ import os
 from typing import Union
 from dotenv import load_dotenv
 from flask import Flask, request, abort, render_template, Response
-from utils.enums import BusinessType,WebhookAddress
 from wechatpy.work.crypto import WeChatCrypto
 from wechatpy.exceptions import InvalidSignatureException
 from wechatpy.work.exceptions import InvalidCorpIdException
 from wechatpy.work import parse_message, create_reply
 from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
+
+from utils.enums import BusinessType,WebhookAddress
 import asyncio
 import utils.res as result
 from utils.make import connect_make
@@ -63,7 +64,7 @@ async def wechat() -> Union[str, Response]:
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
                 reply: str = create_reply(
-                    f"你发送的消息是: {user_message}, 工作流正在工作中，请您耐心等待。", msg).render()
+                    f"你发送的消息是: {user_message}, 生产业务工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
                 asyncio.ensure_future(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.PRODUCTION.value ,

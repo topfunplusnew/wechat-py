@@ -12,6 +12,11 @@ from wechatpy.work.exceptions import InvalidCorpIdException
 from wechatpy.work import parse_message, create_reply
 from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
 
+
+from utils.enums import BusinessType,WebhookAddress
+import asyncio
+import utils.res as result
+from utils.make import connect_make
 # 加载 .env 文件
 load_dotenv()
 
@@ -62,7 +67,11 @@ def wechat() -> Union[str, Response]:
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
                 reply: str = create_reply(
-                    f"你发送的消息是: {user_message}", msg).render()
+                    f"您发送的消息是: {user_message}, 销售业务工作流正在工作中，请您耐心等待。", msg).render()
+                # 这里可以调用工作流处理函数
+                asyncio.ensure_future(connect_make(data=result.success_response(
+                    user_message), webhook_url=WebhookAddress.SALES.value ,
+                    user_id=user_id, agent_id=agent_id, type=BusinessType.SALES))
 
             elif msg.type == "image":
                 # 获取图片消息
