@@ -71,8 +71,8 @@ async def connect_make(data=None, webhook_url=None, user_id=None, agent_id=None,
 
         logger.info(f"请求成功，状态码: {response.status_code}")
         logger.debug(f"响应内容: {response.text}")
-        asyncio.ensure_future(_send_msg(user_id, agentid=agent_id, content=response.text,
-                        type=type))
+        _send_msg(user_id, agentid=agent_id, content=response.text,
+                        type=type)
         return {
             "success": True,
             "status_code": response.status_code,

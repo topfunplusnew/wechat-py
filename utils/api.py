@@ -156,7 +156,7 @@ def _get_contact_access_token(corpid,corpsecret)->str:
         print(f"请求失败: {e}")
 
 # 发送消息给某个用户
-async def _send_msg(username,agentid,content,type:BusinessType) -> Optional[Dict[str, Any]]:
+def _send_msg(username,agentid,content,type:BusinessType) -> Optional[Dict[str, Any]]:
     corpid = os.getenv("WECHAT_PURCHASE_CORP_ID", "")
     corpsecret = None
     if BusinessType.PURCHASING == type:
