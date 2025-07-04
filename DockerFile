@@ -26,6 +26,3 @@ RUN chmod +x start.sh
 # 这里我们设置 ENTRYPOINT 为 start.sh，这样在 docker run 命令中追加的参数会直接传递给 start.sh 脚本。
 ENTRYPOINT ["./start.sh"]
 
-# 可选：如果你的任何应用是 Web 服务并监听特定端口，请在这里暴露它们。
-# 例如，如果某个应用运行在 8000 端口：
-# EXPOSE 8000

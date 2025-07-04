@@ -10,7 +10,7 @@ from wechatpy.work.exceptions import InvalidCorpIdException
 from wechatpy.work import parse_message, create_reply
 from wechatpy.work.messages import TextMessage, ImageMessage, VoiceMessage
 
-from utils.enums import BusinessType,WebhookAddress
+from utils.enums import BusinessType, WebhookAddress
 import asyncio
 import utils.res as result
 from utils.make import connect_make
@@ -22,6 +22,7 @@ load_dotenv()
 app: Flask = Flask(__name__)
 logger = logging.getLogger(__name__)
 
+
 def run_async_task(coro):
     """在新线程中运行异步任务"""
     def run_in_thread():
@@ -32,10 +33,11 @@ def run_async_task(coro):
             loop.close()
         except Exception as e:
             logger.error(f"异步任务执行失败: {str(e)}")
-    
+
     thread = threading.Thread(target=run_in_thread, daemon=True)
     thread.start()
     return thread
+
 
 @app.route("/")
 def index() -> str:
@@ -43,6 +45,8 @@ def index() -> str:
     return render_template("index.html", host=host)
 
 # 生产部门应用
+
+
 @app.route("/produce/wechat", methods=["GET", "POST"])
 def wechat_produce() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
@@ -83,7 +87,7 @@ def wechat_produce() -> Union[str, Response]:
                     f"你发送的消息是: {user_message}, 生产业务工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
-                    user_message), webhook_url=WebhookAddress.PRODUCTION.value ,
+                    user_message), webhook_url=WebhookAddress.PRODUCTION.value,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.PRODUCTION))
             elif msg.type == "image":
                 # 获取图片消息
@@ -112,8 +116,10 @@ def wechat_produce() -> Union[str, Response]:
             return res
 
         return "success"
-    
+
 # 财务部门应用
+
+
 @app.route("/financial/wechat", methods=["GET", "POST"])
 def wechat_financial() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
@@ -154,7 +160,7 @@ def wechat_financial() -> Union[str, Response]:
                     f"您发送的消息是: {user_message}, 财务业务工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
-                    user_message), webhook_url=WebhookAddress.FINANCE.value ,
+                    user_message), webhook_url=WebhookAddress.FINANCE.value,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.FINANCE))
 
             elif msg.type == "image":
@@ -186,6 +192,8 @@ def wechat_financial() -> Union[str, Response]:
         return "success"
 
 # 采购部门应用
+
+
 @app.route("/purchase/wechat", methods=["GET", "POST"])
 def wechat_purchase() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
@@ -194,7 +202,7 @@ def wechat_purchase() -> Union[str, Response]:
     TOKEN: str = os.getenv("WECHAT_PURCHASE_TOKEN", "")
     EncodingAESKey: str = os.getenv("WECHAT_PURCHASE_ENCODING_AES_KEY", "")
     CorpId: str = os.getenv("WECHAT_PURCHASE_CORP_ID", "")
-    
+
     crypto: WeChatCrypto = WeChatCrypto(TOKEN, EncodingAESKey, CorpId)
     if request.method == "GET":
         echo_str: str = request.args.get("echostr", "")
@@ -226,7 +234,7 @@ def wechat_purchase() -> Union[str, Response]:
                     f"您发送的消息是: {user_message}, 采购工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
-                    user_message), webhook_url=WebhookAddress.PURCHASING.value ,
+                    user_message), webhook_url=WebhookAddress.PURCHASING.value,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.PURCHASING))
 
             elif msg.type == "image":
@@ -299,7 +307,7 @@ def wechat_sale() -> Union[str, Response]:
                     f"您发送的消息是: {user_message}, 销售业务工作流正在工作中，请您耐心等待。", msg).render()
                 # 这里可以调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
-                    user_message), webhook_url=WebhookAddress.SALES.value ,
+                    user_message), webhook_url=WebhookAddress.SALES.value,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.SALES))
 
             elif msg.type == "image":
@@ -307,6 +315,86 @@ def wechat_sale() -> Union[str, Response]:
                 media_id: str = msg.media_id
                 print(f"用户 {user_id} 发送了图片，media_id: {media_id}")
                 reply = create_reply("收到了你的图片", msg).render()
+
+            elif msg.type == "voice":
+                # 获取语音消息
+                media_id = msg.media_id
+                print(f"用户 {user_id} 发送了语音，media_id: {media_id}")
+                reply = create_reply("收到了你的语音", msg, False).render()
+
+            elif msg.type == "file":
+                # 获取文件消息
+                media_id = msg.media_id
+                print(f"用户 {user_id} 发送了文件，media_id: {media_id}")
+                reply = create_reply("收到了你的文件", msg).render()
+
+            else:
+                print(f"用户 {user_id} 发送了 {msg.type} 类型的消息")
+                reply = create_reply(
+                    "Can not handle this for now", msg).render()
+
+            res: str = crypto.encrypt_message(reply, nonce, timestamp)
+            return res
+
+        return "success"
+
+
+# 通用入口
+@app.route("/enterprise", methods=["GET", "POST"])
+def wechat_common() -> Union[str, Response]:
+    # 获取微信请求的参数
+    signature: str = request.args.get("msg_signature", "")
+    timestamp: str = request.args.get("timestamp", "")
+    nonce: str = request.args.get("nonce", "")
+    
+    # 获取.env中的配置
+    TOKEN: str = os.getenv("WECHAT_COMMON_TOKEN", "")
+    EncodingAESKey: str = os.getenv("WECHAT_COMMON_ENCODING_AES_KEY", "")
+    CorpId: str = os.getenv("WECHAT_COMMON_CORP_ID", "")
+    WebHookAddress: str = os.getenv("WEBHOOK_COMMON_ADDRESS", "")
+
+    crypto: WeChatCrypto = WeChatCrypto(TOKEN, EncodingAESKey, CorpId)
+    if request.method == "GET":
+        echo_str: str = request.args.get("echostr", "")
+        try:
+            echo_str = crypto.check_signature(
+                signature, timestamp, nonce, echo_str)
+        except InvalidSignatureException:
+            abort(403)
+        return echo_str
+    else:
+        try:
+            decrypted_msg: str = crypto.decrypt_message(
+                request.data, signature, timestamp, nonce)
+        except (InvalidSignatureException, InvalidCorpIdException):
+            abort(403)
+        msg: Union[TextMessage, ImageMessage, VoiceMessage |
+                   None] = parse_message(decrypted_msg)
+
+        if msg is not None:
+            # 获取用户发送的信息
+            user_id: str = msg.source  # 发送者的用户ID
+            agent_id: int = msg.agent  # 应用的AgentID
+
+            if msg.type == "text":
+                # 获取文本消息内容
+                user_message: str = msg.content
+                print(f"用户 {user_id} 发送了文本消息: {user_message}")
+                reply: str = create_reply(
+                    f"您发送的消息是: {user_message}, 请您耐心等待。", msg).render()
+                # 这里可以调用工作流处理函数
+                run_async_task(connect_make(data=result.success_response(
+                    user_message), webhook_url=WebHookAddress,
+                    user_id=user_id, agent_id=agent_id, type=BusinessType.SALES))
+
+            elif msg.type == "image":
+                # 获取图片消息
+                media_id: str = msg.media_id
+                print(f"用户 {user_id} 发送了图片，media_id: {media_id}")
+                reply = create_reply("收到了你的图片", msg).render()
+                run_async_task(connect_make(data=result.success_response(
+                    media_id), webhook_url=WebHookAddress,
+                    user_id=user_id, agent_id=agent_id, type=BusinessType.SALES))
 
             elif msg.type == "voice":
                 # 获取语音消息
