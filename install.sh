@@ -1,6 +1,4 @@
-bash <(curl -sSL https://linuxmirrors.cn/docker.sh)
-echo "1panel面板，及Docker 安装成功，正在检查是否正常启动"
-echo sudo docker ps 
+
 echo "开始从仓库拉取代码"
 git clone https://gitlab.topfunplus.online/github-projects/wechat-enterprise
 echo "代码拉取成功，开始构建Docker镜像"
