@@ -4,3 +4,27 @@
 2025-07-04 16:19:09,421 - werkzeug - INFO -  * Restarting with stat
 2025-07-04 16:19:10,812 - werkzeug - WARNING -  * Debugger is active!
 2025-07-04 16:19:10,821 - werkzeug - INFO -  * Debugger PIN: 115-065-736
+2025-07-04 17:13:01,362 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:11500
+2025-07-04 17:13:01,362 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-07-04 17:13:01,365 - werkzeug - INFO -  * Restarting with stat
+2025-07-04 17:13:02,597 - werkzeug - WARNING -  * Debugger is active!
+2025-07-04 17:13:02,607 - werkzeug - INFO -  * Debugger PIN: 115-065-736
+2025-07-04 17:13:03,564 - werkzeug - INFO - 127.0.0.1 - - [04/Jul/2025 17:13:03] "[35m[1mGET / HTTP/1.1[0m" 500 -
+2025-07-04 17:13:03,902 - werkzeug - INFO - 127.0.0.1 - - [04/Jul/2025 17:13:03] "GET /?__debugger__=yes&cmd=resource&f=style.css HTTP/1.1" 200 -
+2025-07-04 17:13:03,917 - werkzeug - INFO - 127.0.0.1 - - [04/Jul/2025 17:13:03] "GET /?__debugger__=yes&cmd=resource&f=debugger.js HTTP/1.1" 200 -
+2025-07-04 17:13:04,038 - werkzeug - INFO - 127.0.0.1 - - [04/Jul/2025 17:13:04] "GET /?__debugger__=yes&cmd=resource&f=console.png&s=2PCa9n5D0NKMyE3Ma2Gj HTTP/1.1" 200 -
+2025-07-04 17:13:04,052 - werkzeug - INFO - 127.0.0.1 - - [04/Jul/2025 17:13:04] "GET /?__debugger__=yes&cmd=resource&f=console.png HTTP/1.1" 200 -
+2025-07-04 17:13:21,815 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:11500
+ * Running on http://192.168.0.188:11500
+2025-07-04 17:13:21,815 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-07-04 17:13:21,817 - werkzeug - INFO -  * Restarting with stat
+2025-07-04 17:13:22,892 - werkzeug - WARNING -  * Debugger is active!
+2025-07-04 17:13:22,898 - werkzeug - INFO -  * Debugger PIN: 115-065-736
+2025-07-04 17:13:37,060 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:11500
+ * Running on http://192.168.0.188:11500
+2025-07-04 17:13:37,060 - werkzeug - INFO - [33mPress CTRL+C to quit[0m

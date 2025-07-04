@@ -346,7 +346,7 @@ def wechat_common() -> Union[str, Response]:
     signature: str = request.args.get("msg_signature", "")
     timestamp: str = request.args.get("timestamp", "")
     nonce: str = request.args.get("nonce", "")
-    
+
     # 获取.env中的配置
     TOKEN: str = os.getenv("WECHAT_COMMON_TOKEN", "")
     EncodingAESKey: str = os.getenv("WECHAT_COMMON_ENCODING_AES_KEY", "")
@@ -420,4 +420,4 @@ def wechat_common() -> Union[str, Response]:
 
 
 if __name__ == "__main__":
-    app.run("127.0.0.1", 11500, debug=True)
+    app.run("0.0.0.0", 11500, debug=True)
