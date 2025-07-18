@@ -14,6 +14,7 @@ from utils.enums import BusinessType, WebhookAddress
 import asyncio
 import utils.res as result
 from utils.make import connect_make
+from utils.sqlite import get_db_instance
 import logging
 import threading
 # 加载 .env 文件
@@ -83,9 +84,33 @@ def wechat_produce() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
-                reply: str = create_reply(
-                    f"你发送的消息是: {user_message}, 生产业务工作流正在工作中，请您耐心等待。", msg).render()
-                # 这里可以调用工作流处理函数
+
+                # 获取数据库实例
+                db = get_db_instance("data/app.db")
+
+                # 检查用户是否已有处理中的任务
+                processing_flag = db.select_one(
+                    "user_sessions",
+                    where="user_id = ? AND session_data LIKE '%processing%'",
+                    params=(user_id,)
+                )
+
+                if processing_flag:
+                    # 如果有处理中的任务，不发送立即回复
+                    print(f"用户 {user_id} 有处理中的任务，跳过立即回复")
+                    reply = ""
+                else:
+                    # 首次处理，发送回复并设置flag
+                    reply = create_reply(
+                        f"你发送的消息是: {user_message}, 生产业务工作流正在工作中，请您耐心等待。", msg, True)
+
+                    # 在数据库中设置处理标志
+                    db.insert("user_sessions", {
+                        "user_id": user_id,
+                        "session_data": {"status": "processing", "module": "production", "message": user_message}
+                    })
+
+                # 调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.PRODUCTION.value,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.PRODUCTION))
@@ -93,27 +118,29 @@ def wechat_produce() -> Union[str, Response]:
                 # 获取图片消息
                 media_id: str = msg.media_id
                 print(f"用户 {user_id} 发送了图片，media_id: {media_id}")
-                reply = create_reply("收到了你的图片", msg).render()
+                reply = create_reply("收到了你的图片", msg, True)
 
             elif msg.type == "voice":
                 # 获取语音消息
                 media_id = msg.media_id
                 print(f"用户 {user_id} 发送了语音，media_id: {media_id}")
-                reply = create_reply("收到了你的语音", msg, False).render()
+                reply = create_reply("收到了你的语音", msg, True)
 
             elif msg.type == "file":
                 # 获取文件消息
                 media_id = msg.media_id
                 print(f"用户 {user_id} 发送了文件，media_id: {media_id}")
-                reply = create_reply("收到了你的文件", msg).render()
+                reply = create_reply("收到了你的文件", msg, True)
 
             else:
                 print(f"用户 {user_id} 发送了 {msg.type} 类型的消息")
                 reply = create_reply(
-                    "Can not handle this for now", msg).render()
+                    "Can not handle this for now", msg, True)
 
-            res: str = crypto.encrypt_message(reply, nonce, timestamp)
-            return res
+            # 只有当reply不为空时才进行加密和返回
+            if reply:
+                res: str = crypto.encrypt_message(reply, nonce, timestamp)
+                return res
 
         return "success"
 
@@ -156,9 +183,33 @@ def wechat_financial() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
-                reply: str = create_reply(
-                    f"您发送的消息是: {user_message}, 财务业务工作流正在工作中，请您耐心等待。", msg).render()
-                # 这里可以调用工作流处理函数
+
+                # 获取数据库实例
+                db = get_db_instance("data/app.db")
+
+                # 检查用户是否已有处理中的任务
+                processing_flag = db.select_one(
+                    "user_sessions",
+                    where="user_id = ? AND session_data LIKE '%processing%'",
+                    params=(user_id,)
+                )
+
+                if processing_flag:
+                    # 如果有处理中的任务，不发送立即回复
+                    print(f"用户 {user_id} 有处理中的任务，跳过立即回复")
+                    reply = ""
+                else:
+                    # 首次处理，发送回复并设置flag
+                    reply = create_reply(
+                        f"您发送的消息是: {user_message}, 财务业务工作流正在工作中，请您耐心等待。", msg, True)
+
+                    # 在数据库中设置处理标志
+                    db.insert("user_sessions", {
+                        "user_id": user_id,
+                        "session_data": {"status": "processing", "module": "financial", "message": user_message}
+                    })
+
+                # 调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.FINANCE.value,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.FINANCE))
@@ -167,27 +218,29 @@ def wechat_financial() -> Union[str, Response]:
                 # 获取图片消息
                 media_id: str = msg.media_id
                 print(f"用户 {user_id} 发送了图片，media_id: {media_id}")
-                reply = create_reply("收到了你的图片", msg).render()
+                reply = create_reply("收到了你的图片", msg, True)
 
             elif msg.type == "voice":
                 # 获取语音消息
                 media_id = msg.media_id
                 print(f"用户 {user_id} 发送了语音，media_id: {media_id}")
-                reply = create_reply("收到了你的语音", msg, False).render()
+                reply = create_reply("收到了你的语音", msg, True)
 
             elif msg.type == "file":
                 # 获取文件消息
                 media_id = msg.media_id
                 print(f"用户 {user_id} 发送了文件，media_id: {media_id}")
-                reply = create_reply("收到了你的文件", msg).render()
+                reply = create_reply("收到了你的文件", msg, True)
 
             else:
                 print(f"用户 {user_id} 发送了 {msg.type} 类型的消息")
                 reply = create_reply(
-                    "Can not handle this for now", msg).render()
+                    "Can not handle this for now", msg, True)
 
-            res: str = crypto.encrypt_message(reply, nonce, timestamp)
-            return res
+            # 只有当reply不为空时才进行加密和返回
+            if reply:
+                res: str = crypto.encrypt_message(reply, nonce, timestamp)
+                return res
 
         return "success"
 
@@ -230,9 +283,33 @@ def wechat_purchase() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 logger.info(f"用户 {user_id} 发送了文本消息: {user_message}")
-                reply: str = create_reply(
-                    f"您发送的消息是: {user_message}, 采购工作流正在工作中，请您耐心等待。", msg).render()
-                # 这里可以调用工作流处理函数
+
+                # 获取数据库实例
+                db = get_db_instance("data/app.db")
+
+                # 检查用户是否已有处理中的任务
+                processing_flag = db.select_one(
+                    "user_sessions",
+                    where="user_id = ? AND session_data LIKE '%processing%'",
+                    params=(user_id,)
+                )
+
+                if processing_flag:
+                    # 如果有处理中的任务，不发送立即回复
+                    logger.info(f"用户 {user_id} 有处理中的任务，跳过立即回复")
+                    reply = ""
+                else:
+                    # 首次处理，发送回复并设置flag
+                    reply = create_reply(
+                        f"您发送的消息是: {user_message}, 采购工作流正在工作中，请您耐心等待。", msg, True)
+
+                    # 在数据库中设置处理标志
+                    db.insert("user_sessions", {
+                        "user_id": user_id,
+                        "session_data": {"status": "processing", "module": "purchase", "message": user_message}
+                    })
+
+                # 调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.PURCHASING.value,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.PURCHASING))
@@ -241,27 +318,29 @@ def wechat_purchase() -> Union[str, Response]:
                 # 获取图片消息
                 media_id: str = msg.media_id
                 logger.info(f"用户 {user_id} 发送了图片，media_id: {media_id}")
-                reply = create_reply("收到了你的图片", msg).render()
+                reply = create_reply("收到了你的图片", msg, True)
 
             elif msg.type == "voice":
                 # 获取语音消息
                 media_id = msg.media_id
                 logger.info(f"用户 {user_id} 发送了语音，media_id: {media_id}")
-                reply = create_reply("收到了你的语音", msg, False).render()
+                reply = create_reply("收到了你的语音", msg, True)
 
             elif msg.type == "file":
                 # 获取文件消息
                 media_id = msg.media_id
                 logger.info(f"用户 {user_id} 发送了文件，media_id: {media_id}")
-                reply = create_reply("收到了你的文件", msg).render()
+                reply = create_reply("收到了你的文件", msg, True)
 
             else:
                 logger.warning(f"用户 {user_id} 发送了 {msg.type} 类型的消息")
                 reply = create_reply(
-                    "Can not handle this for now", msg).render()
+                    "Can not handle this for now", msg, True)
 
-            res: str = crypto.encrypt_message(reply, nonce, timestamp)
-            return res
+            # 只有当reply不为空时才进行加密和返回
+            if reply:
+                res: str = crypto.encrypt_message(reply, nonce, timestamp)
+                return res
 
         return "success"
 
@@ -303,9 +382,33 @@ def wechat_sale() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
-                reply: str = create_reply(
-                    f"您发送的消息是: {user_message}, 销售业务工作流正在工作中，请您耐心等待。", msg).render()
-                # 这里可以调用工作流处理函数
+
+                # 获取数据库实例
+                db = get_db_instance("data/app.db")
+
+                # 检查用户是否已有处理中的任务
+                processing_flag = db.select_one(
+                    "user_sessions",
+                    where="user_id = ? AND session_data LIKE '%processing%'",
+                    params=(user_id,)
+                )
+
+                if processing_flag:
+                    # 如果有处理中的任务，不发送立即回复
+                    print(f"用户 {user_id} 有处理中的任务，跳过立即回复")
+                    reply = ""
+                else:
+                    # 首次处理，发送回复并设置flag
+                    reply = create_reply(
+                        f"您发送的消息是: {user_message}, 销售业务工作流正在工作中，请您耐心等待。", msg, True)
+
+                    # 在数据库中设置处理标志
+                    db.insert("user_sessions", {
+                        "user_id": user_id,
+                        "session_data": {"status": "processing", "module": "sales", "message": user_message}
+                    })
+
+                # 调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebhookAddress.SALES.value,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.SALES))
@@ -314,27 +417,29 @@ def wechat_sale() -> Union[str, Response]:
                 # 获取图片消息
                 media_id: str = msg.media_id
                 print(f"用户 {user_id} 发送了图片，media_id: {media_id}")
-                reply = create_reply("收到了你的图片", msg).render()
+                reply = create_reply("收到了你的图片", msg, True)
 
             elif msg.type == "voice":
                 # 获取语音消息
                 media_id = msg.media_id
                 print(f"用户 {user_id} 发送了语音，media_id: {media_id}")
-                reply = create_reply("收到了你的语音", msg, False).render()
+                reply = create_reply("收到了你的语音", msg, True)
 
             elif msg.type == "file":
                 # 获取文件消息
                 media_id = msg.media_id
                 print(f"用户 {user_id} 发送了文件，media_id: {media_id}")
-                reply = create_reply("收到了你的文件", msg).render()
+                reply = create_reply("收到了你的文件", msg, True)
 
             else:
                 print(f"用户 {user_id} 发送了 {msg.type} 类型的消息")
                 reply = create_reply(
-                    "Can not handle this for now", msg).render()
+                    "Can not handle this for now", msg, True)
 
-            res: str = crypto.encrypt_message(reply, nonce, timestamp)
-            return res
+            # 只有当reply不为空时才进行加密和返回
+            if reply:
+                res: str = crypto.encrypt_message(reply, nonce, timestamp)
+                return res
 
         return "success"
 
@@ -380,8 +485,8 @@ def wechat_common() -> Union[str, Response]:
                 # 获取文本消息内容
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
-                reply: str = create_reply(
-                    f"您发送的消息是: {user_message}, 请您耐心等待。", msg).render()
+                reply = create_reply(
+                    f"您发送的消息是: {user_message}, 请您耐心等待。", msg, True)
                 # 这里可以调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebHookAddress,
@@ -391,7 +496,7 @@ def wechat_common() -> Union[str, Response]:
                 # 获取图片消息
                 media_id: str = msg.media_id
                 print(f"用户 {user_id} 发送了图片，media_id: {media_id}")
-                reply = create_reply("收到了你的图片", msg).render()
+                reply = create_reply("收到了你的图片", msg, True)
                 run_async_task(connect_make(data=result.success_response(
                     media_id), webhook_url=WebHookAddress,
                     user_id=user_id, agent_id=agent_id, type=BusinessType.SALES))
@@ -400,18 +505,18 @@ def wechat_common() -> Union[str, Response]:
                 # 获取语音消息
                 media_id = msg.media_id
                 print(f"用户 {user_id} 发送了语音，media_id: {media_id}")
-                reply = create_reply("收到了你的语音", msg, False).render()
+                reply = create_reply("收到了你的语音", msg, True)
 
             elif msg.type == "file":
                 # 获取文件消息
                 media_id = msg.media_id
                 print(f"用户 {user_id} 发送了文件，media_id: {media_id}")
-                reply = create_reply("收到了你的文件", msg).render()
+                reply = create_reply("收到了你的文件", msg, True)
 
             else:
                 print(f"用户 {user_id} 发送了 {msg.type} 类型的消息")
                 reply = create_reply(
-                    "Can not handle this for now", msg).render()
+                    "Can not handle this for now", msg, True)
 
             res: str = crypto.encrypt_message(reply, nonce, timestamp)
             return res
