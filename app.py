@@ -102,7 +102,7 @@ def wechat_produce() -> Union[str, Response]:
                 else:
                     # 首次处理，发送回复并设置flag
                     reply = create_reply(
-                        f"你发送的消息是: {user_message}, 生产业务工作流正在工作中，请您耐心等待。", msg, True)
+                        f"好的，请稍后。。。", msg, True)
 
                     # 在数据库中设置处理标志
                     db.insert("user_sessions", {
@@ -201,7 +201,7 @@ def wechat_financial() -> Union[str, Response]:
                 else:
                     # 首次处理，发送回复并设置flag
                     reply = create_reply(
-                        f"您发送的消息是: {user_message}, 财务业务工作流正在工作中，请您耐心等待。", msg, True)
+                        f"好的，请稍后。。。", msg, True)
 
                     # 在数据库中设置处理标志
                     db.insert("user_sessions", {
@@ -301,7 +301,7 @@ def wechat_purchase() -> Union[str, Response]:
                 else:
                     # 首次处理，发送回复并设置flag
                     reply = create_reply(
-                        f"您发送的消息是: {user_message}, 采购工作流正在工作中，请您耐心等待。", msg, True)
+                        f"好的，请稍后。。。", msg, True)
 
                     # 在数据库中设置处理标志
                     db.insert("user_sessions", {
@@ -400,7 +400,7 @@ def wechat_sale() -> Union[str, Response]:
                 else:
                     # 首次处理，发送回复并设置flag
                     reply = create_reply(
-                        f"您发送的消息是: {user_message}, 销售业务工作流正在工作中，请您耐心等待。", msg, True)
+                        f"好的，请稍后。。。", msg, True)
 
                     # 在数据库中设置处理标志
                     db.insert("user_sessions", {
@@ -486,7 +486,7 @@ def wechat_common() -> Union[str, Response]:
                 user_message: str = msg.content
                 print(f"用户 {user_id} 发送了文本消息: {user_message}")
                 reply = create_reply(
-                    f"您发送的消息是: {user_message}, 请您耐心等待。", msg, True)
+                    f"好的，请稍后。。。", msg, True)
                 # 这里可以调用工作流处理函数
                 run_async_task(connect_make(data=result.success_response(
                     user_message), webhook_url=WebHookAddress,
