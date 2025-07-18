@@ -88,23 +88,29 @@ def wechat_produce() -> Union[str, Response]:
                 # 获取数据库实例
                 db = get_db_instance("data/app.db")
 
-                # 检查用户是否已有处理中的任务
+                # 检查用户是否在10分钟内已有处理中的任务
                 processing_flag = db.select_one(
                     "user_sessions",
-                    where="user_id = ? AND session_data LIKE '%processing%'",
+                    where="user_id = ? AND session_data LIKE '%processing%' AND datetime(created_at) > datetime('now', '-10 minutes')",
                     params=(user_id,)
                 )
 
                 if processing_flag:
-                    # 如果有处理中的任务，不发送立即回复
-                    print(f"用户 {user_id} 有处理中的任务，跳过立即回复")
+                    # 如果10分钟内有处理中的任务，不发送立即回复
+                    print(f"用户 {user_id} 在10分钟内有处理中的任务，跳过立即回复")
                     reply = ""
                 else:
-                    # 首次处理，发送回复并设置flag
+                    # 首次处理或超过10分钟间隔，发送回复并设置flag
                     reply = create_reply(
                         f"好的，请稍后。。。", msg, True)
 
-                    # 在数据库中设置处理标志
+                    # 清理旧的处理标志
+                    db.execute_update(
+                        "DELETE FROM user_sessions WHERE user_id = ? AND session_data LIKE '%processing%'",
+                        (user_id,)
+                    )
+
+                    # 在数据库中设置新的处理标志
                     db.insert("user_sessions", {
                         "user_id": user_id,
                         "session_data": {"status": "processing", "module": "production", "message": user_message}
@@ -187,23 +193,29 @@ def wechat_financial() -> Union[str, Response]:
                 # 获取数据库实例
                 db = get_db_instance("data/app.db")
 
-                # 检查用户是否已有处理中的任务
+                # 检查用户是否在10分钟内已有处理中的任务
                 processing_flag = db.select_one(
                     "user_sessions",
-                    where="user_id = ? AND session_data LIKE '%processing%'",
+                    where="user_id = ? AND session_data LIKE '%processing%' AND datetime(created_at) > datetime('now', '-10 minutes')",
                     params=(user_id,)
                 )
 
                 if processing_flag:
-                    # 如果有处理中的任务，不发送立即回复
-                    print(f"用户 {user_id} 有处理中的任务，跳过立即回复")
+                    # 如果10分钟内有处理中的任务，不发送立即回复
+                    print(f"用户 {user_id} 在10分钟内有处理中的任务，跳过立即回复")
                     reply = ""
                 else:
-                    # 首次处理，发送回复并设置flag
+                    # 首次处理或超过10分钟间隔，发送回复并设置flag
                     reply = create_reply(
                         f"好的，请稍后。。。", msg, True)
 
-                    # 在数据库中设置处理标志
+                    # 清理旧的处理标志
+                    db.execute_update(
+                        "DELETE FROM user_sessions WHERE user_id = ? AND session_data LIKE '%processing%'",
+                        (user_id,)
+                    )
+
+                    # 在数据库中设置新的处理标志
                     db.insert("user_sessions", {
                         "user_id": user_id,
                         "session_data": {"status": "processing", "module": "financial", "message": user_message}
@@ -287,23 +299,29 @@ def wechat_purchase() -> Union[str, Response]:
                 # 获取数据库实例
                 db = get_db_instance("data/app.db")
 
-                # 检查用户是否已有处理中的任务
+                # 检查用户是否在10分钟内已有处理中的任务
                 processing_flag = db.select_one(
                     "user_sessions",
-                    where="user_id = ? AND session_data LIKE '%processing%'",
+                    where="user_id = ? AND session_data LIKE '%processing%' AND datetime(created_at) > datetime('now', '-10 minutes')",
                     params=(user_id,)
                 )
 
                 if processing_flag:
-                    # 如果有处理中的任务，不发送立即回复
-                    logger.info(f"用户 {user_id} 有处理中的任务，跳过立即回复")
+                    # 如果10分钟内有处理中的任务，不发送立即回复
+                    logger.info(f"用户 {user_id} 在10分钟内有处理中的任务，跳过立即回复")
                     reply = ""
                 else:
-                    # 首次处理，发送回复并设置flag
+                    # 首次处理或超过10分钟间隔，发送回复并设置flag
                     reply = create_reply(
                         f"好的，请稍后。。。", msg, True)
 
-                    # 在数据库中设置处理标志
+                    # 清理旧的处理标志
+                    db.execute_update(
+                        "DELETE FROM user_sessions WHERE user_id = ? AND session_data LIKE '%processing%'",
+                        (user_id,)
+                    )
+
+                    # 在数据库中设置新的处理标志
                     db.insert("user_sessions", {
                         "user_id": user_id,
                         "session_data": {"status": "processing", "module": "purchase", "message": user_message}
@@ -386,23 +404,29 @@ def wechat_sale() -> Union[str, Response]:
                 # 获取数据库实例
                 db = get_db_instance("data/app.db")
 
-                # 检查用户是否已有处理中的任务
+                # 检查用户是否在10分钟内已有处理中的任务
                 processing_flag = db.select_one(
                     "user_sessions",
-                    where="user_id = ? AND session_data LIKE '%processing%'",
+                    where="user_id = ? AND session_data LIKE '%processing%' AND datetime(created_at) > datetime('now', '-10 minutes')",
                     params=(user_id,)
                 )
 
                 if processing_flag:
-                    # 如果有处理中的任务，不发送立即回复
-                    print(f"用户 {user_id} 有处理中的任务，跳过立即回复")
+                    # 如果10分钟内有处理中的任务，不发送立即回复
+                    print(f"用户 {user_id} 在10分钟内有处理中的任务，跳过立即回复")
                     reply = ""
                 else:
-                    # 首次处理，发送回复并设置flag
+                    # 首次处理或超过10分钟间隔，发送回复并设置flag
                     reply = create_reply(
                         f"好的，请稍后。。。", msg, True)
 
-                    # 在数据库中设置处理标志
+                    # 清理旧的处理标志
+                    db.execute_update(
+                        "DELETE FROM user_sessions WHERE user_id = ? AND session_data LIKE '%processing%'",
+                        (user_id,)
+                    )
+
+                    # 在数据库中设置新的处理标志
                     db.insert("user_sessions", {
                         "user_id": user_id,
                         "session_data": {"status": "processing", "module": "sales", "message": user_message}
